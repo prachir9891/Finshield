@@ -1,0 +1,15 @@
+{
+  "name": "finshield-emi-locker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FinShield — EMI Device Locker platform (MERN + Tailwind CSS)",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
