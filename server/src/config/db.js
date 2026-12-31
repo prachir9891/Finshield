@@ -1,24 +1,25 @@
 import mongoose from "mongoose";
 
-let connected = false;
+let pendingConnection;
 
 /**
  * Connect to MongoDB using MONGODB_URI. Falls back gracefully to in-memory store
  * when no local/remote MongoDB instance is reachable so the demo remains runnable.
  */
-export async function connectDB() {
+export function connectDB() {
+  if (isDbConnected()) return Promise.resolve(true);
+  if (pendingConnection) return pendingConnection;
   const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/finshield";
-  try {
-    await mongoose.connect(uri, { serverSelectionTimeoutMS: 2500 });
-    connected = true;
-    console.log(`[db] Connected to MongoDB (${uri})`);
-  } catch (err) {
-    connected = false;
-    console.warn(`[db] MongoDB unavailable (${err.message}). Using in-memory store.`);
-  }
-  return connected;
+  pendingConnection = mongoose.connect(uri, { serverSelectionTimeoutMS: 2500 })
+    .then(() => true)
+    .catch(() => {
+      console.warn("[db] MongoDB unavailable.");
+      return false;
+    })
+    .finally(() => { pendingConnection = undefined; });
+  return pendingConnection;
 }
 
 export function isDbConnected() {
-  return connected && mongoose.connection.readyState === 1;
+  return mongoose.connection.readyState === 1;
 }
